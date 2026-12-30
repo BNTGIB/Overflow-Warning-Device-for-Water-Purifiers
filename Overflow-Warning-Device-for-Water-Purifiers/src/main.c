@@ -1,33 +1,7 @@
 #include "stm32f1xx_hal.h"
-// Bắt buộc, thiếu thì HAL_Delay/HAL_GetTick không chạy
+#include "board.h"
+
 void SysTick_Handler(void) { HAL_IncTick(); }
-
-static void gpio_config(void){
-    RCC->APB2ENR |= (1U << 3);
-
-    GPIOB->CRL &= ~(0xFU << 0);// N0 - switch
-    GPIOB->CRL |= (0x8U << 0);
-    GPIOB->ODR |= (1U << 0);
-
-    GPIOB->CRL &= ~(0xFU << 4);// LED đỏ
-    GPIOB->CRL |= (0x2U << 4);
-  
-    GPIOB->CRH &= ~(0xFU << 8);// còi
-    GPIOB->CRH |= (0x2U << 8);
-}
-static uint8_t switch_isPressed(void){
-    return !(GPIOB->IDR & (1U << 0));
-}
-static void alarm_output(uint8_t on){
-    if(on){
-      GPIOB->BSRR = (1U << 1);
-      GPIOB->BSRR = (1U << 10);
-    }
-    else{
-      GPIOB->BSRR = (1U << (1+16));
-      GPIOB->BSRR = (1U << (10+16));
-    }
-}
 
 int main(void) {
     HAL_Init();
